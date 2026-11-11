@@ -334,7 +334,7 @@ public class App {
                         executarCadastrarSala();
                         break;
                     case EDITAR_SALA:
-                        executarRemoverSala();
+                        executarEditarSala();
                         break;
 
                     case REMOVER_SALA:
@@ -386,7 +386,7 @@ public class App {
                         executarCriarReserva();
                         break;
                     case EDITAR_RESERVA:
-                        executarRemoverSala();
+                        executarEditarReserva();
                         break;
 
                     case CANCELAR_RESERVA:
