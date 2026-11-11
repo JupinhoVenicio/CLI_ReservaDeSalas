@@ -58,27 +58,25 @@ public class App {
             } else {
 
                 Sala salaAntiga = gerenciador.getAtributosDaSala(userInput - 1);
+                try {
+
+                    String nome = Input.st("\n\nNome da Sala: ");
+
+                    int capacidade = Input.in("\n\nCapacidade da Sala (Pessoas): ");
+
+                    boolean projetor = Input.yn("\n\nTem projetor (Y/N)\nY = Sim\t\tN = Não");
+
+                    Sala salaNova = new Sala(nome, capacidade, projetor);
+
+                    gerenciador.editarSala(salaAntiga, salaNova);
+                    System.out.println("\nSala Editada.");
+
+                } catch (IllegalArgumentException e) {
+                    System.out.println("\n" + e.getMessage());
+                }
 
             }
 
-        }
-
-        try {
-
-            String nome = Input.st("\n\nNome da Sala: ");
-
-            int capacidade = Input.in("\n\nCapacidade da Sala (Pessoas): ");
-
-            boolean projetor = Input.yn("\n\nTem projetor (Y/N)\nY = Sim\t\tN = Não");
-
-            Sala salaNova = new Sala(nome, capacidade, projetor);
-
-            gerenciador.registrarSala(salaNova);
-            int posicao = gerenciador.indexOf(salaAntiga);
-            System.out.println("\nSala Cadastrada.");
-
-        } catch (IllegalArgumentException e) {
-            System.out.println("\n" + e.getMessage());
         }
 
     }
