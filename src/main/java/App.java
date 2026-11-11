@@ -173,6 +173,42 @@ public class App {
 
     }
 
+    private void executarEditarReserva(){
+        int userInput;
+        try {
+            if (gerenciador.nenhumaReserva()) {
+
+                System.out.println("\nNenhuma sala foi reservada.");
+
+            } else {
+
+                System.out.println(gerenciador.listarReservas());
+
+                userInput = Input.in("\nEscolha uma reserva (Número da Lista)");
+
+                if ((userInput - 1) < 0 || (userInput - 1) >= gerenciador.getSalasReservadasSize()) {
+                    System.out.println("Opção Inválida.");
+                } else {
+
+                    Reserva reservaAntiga = gerenciador.getAtributosDaReserva(userInput - 1);
+
+                    LocalDateTime dataHorarioInicio = Input
+                            .ldt("\nHorário de Início no formato 24h (dd/MM/yyyy HH:mm):\n\n");
+
+                    LocalDateTime dataHorarioFim = Input.ldt("\nHorário de Fim no formato 24h (dd/MM/yyyy HH:mm):\n\n");
+
+                    gerenciador.editarReserva(reservaAntiga, dataHorarioInicio, dataHorarioFim);
+                    
+                }
+
+            }
+
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage());
+
+        }
+    }
+
     private void executarCancelarReserva() {
 
         int userInput;
