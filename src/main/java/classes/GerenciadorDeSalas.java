@@ -40,9 +40,10 @@ public class GerenciadorDeSalas {
 
     }
 
-    public void editarSala(Sala salaAntiga, Sala salaNova) {
-        int posicao = salas.indexOf(salaAntiga);
-        salas.set(posicao, salaNova);
+    public void editarSala(Sala sala, String nomeNovo, int capacidadeNova, boolean temProjetorNovo) {
+        sala.setNome(nomeNovo);
+        sala.setCapacidade(capacidadeNova);
+        sala.setProjetor(temProjetorNovo);
     }
 
     public void reservar(Reserva reserva) {

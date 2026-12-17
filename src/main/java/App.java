@@ -57,7 +57,7 @@ public class App {
                 System.out.println("Opção Inválida.");
             } else {
 
-                Sala salaAntiga = gerenciador.getAtributosDaSala(userInput - 1);
+                Sala sala = gerenciador.getAtributosDaSala(userInput-1);
                 try {
 
                     String nome = Input.st("\n\nNome da Sala: ");
@@ -66,9 +66,9 @@ public class App {
 
                     boolean projetor = Input.yn("\n\nTem projetor (Y/N)\nY = Sim\t\tN = Não");
 
-                    Sala salaNova = new Sala(nome, capacidade, projetor);
+                    
 
-                    gerenciador.editarSala(salaAntiga, salaNova);
+                    gerenciador.editarSala(sala, nome, capacidade, projetor);
                     System.out.println("\nSala Editada.");
 
                 } catch (IllegalArgumentException e) {
