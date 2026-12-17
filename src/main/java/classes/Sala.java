@@ -2,9 +2,9 @@ package classes;
 
 public class Sala {
 
-    private final String nome;
-    private final int capacidade;
-    private final boolean temProjetor;
+    private String nome;
+    private int capacidade;
+    private boolean temProjetor;
 
     @Override
     public String toString() {
@@ -26,6 +26,25 @@ public class Sala {
         this.capacidade = capacidade;
         this.temProjetor = temProjetor;
     }
+
+    public void setNome(String nome){
+        if (nome == null || nome.isBlank()) {
+            throw new IllegalArgumentException("\nEntrada Inválida: Campo de nome vazio.");
+        }
+        this.nome = nome;
+    }
+
+    public void setCapacidade(int capacidade){
+        if (capacidade <= 0) {
+            throw new IllegalArgumentException("\nEntrada Inválida: Salá não pode abrigar menos de 1 pessoa.");
+        }
+        this.capacidade = capacidade;
+    }
+
+    public void setProjetor(boolean temProjetor){
+        this.temProjetor = temProjetor;
+    }
+
 
     public String getNome() {
         return nome;
@@ -52,5 +71,9 @@ public class Sala {
         }
         return projetor;
 
+    }
+
+    public boolean isTemProjetor() {
+        return temProjetor;
     }
 }
