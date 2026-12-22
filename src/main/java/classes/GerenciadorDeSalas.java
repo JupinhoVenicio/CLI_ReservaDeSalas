@@ -1,25 +1,24 @@
 package classes;
 
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
+import java.time.LocalTime;
+import java.time.LocalDate;
+
 import java.util.ArrayList;
 import java.util.List;
 
 public class GerenciadorDeSalas {
-    private List<Sala> salas = new ArrayList<>();
-    private List<Reserva> reservas = new ArrayList<>();
+    private final List<Sala> salas = new ArrayList<>();
+    private final List<Reserva> reservas = new ArrayList<>();
 
-    DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy 'às' HH:mm");
-
-    public List<Reserva> buscarConflitos(Sala sala, LocalDateTime dataHorarioInicio, LocalDateTime dataHorarioFim) {
+    public List<Reserva> buscarConflitos(Sala sala, LocalDate data, LocalTime horarioInicio, LocalTime horarioFim) {
         List<Reserva> conflitos = new ArrayList<>();
 
         for (Reserva index : reservas) {
 
-            if (sala.equals(index.getSala())) {
+            if (sala.equals(index.getSala()) && index.getData().isEqual(data)) {
 
-                boolean fimNovoAntesDoInicioIndex = !dataHorarioFim.isAfter(index.getDataHorarioInicio());
-                boolean inicioNovoDepoisDofimIndex = !dataHorarioInicio.isBefore(index.getDataHorarioFim());
+                boolean fimNovoAntesDoInicioIndex = !horarioFim.isAfter(index.getHorarioInicio());
+                boolean inicioNovoDepoisDofimIndex = !horarioInicio.isBefore(index.getHorarioFim());
 
                 if (!(fimNovoAntesDoInicioIndex || inicioNovoDepoisDofimIndex)) {
                     conflitos.add(index);
@@ -30,29 +29,39 @@ public class GerenciadorDeSalas {
         return conflitos;
     }
 
+    private void verificarConflitos(Reserva nova, Reserva ignorada) {
+        List<Reserva> conflitos = buscarConflitos(nova.getSala(), nova.getData(), nova.getHorarioInicio(),
+                nova.getHorarioFim());
+        conflitos.remove(ignorada);
+        if (!(conflitos.isEmpty())) {
+            throw new IllegalArgumentException(
+                    "\nHorário em conflito com a(s) seguinte(s) reserva(s):\n" + listarConflitos(conflitos));
+        }
+    }
+
     public void registrarSala(Sala sala) {
         salas.add(sala);
 
     }
 
     public void removerSala(Sala sala) {
-        salas.remove(sala);
+        if (!temReserva(sala)) {
+
+            removerSala(sala);
+        }
 
     }
 
     public void editarSala(Sala sala, String nomeNovo, int capacidadeNova, boolean temProjetorNovo) {
+        sala.validarNome(nomeNovo);
+        sala.validarCapacidade(capacidadeNova);
         sala.setNome(nomeNovo);
         sala.setCapacidade(capacidadeNova);
         sala.setProjetor(temProjetorNovo);
     }
 
     public void reservar(Reserva reserva) {
-        List<Reserva> conflitos = buscarConflitos(reserva.getSala(), reserva.getDataHorarioInicio(),
-                reserva.getDataHorarioFim());
-        if (!(conflitos.isEmpty())) {
-            throw new IllegalArgumentException(
-                    "\nData/Horário em conflito com a(s) seguinte(s) reserva(s):\n" + listarConflitos(conflitos));
-        }
+verificarConflitos(reserva, null);
         reservas.add(reserva);
 
     }
@@ -63,14 +72,9 @@ public class GerenciadorDeSalas {
 
     }
 
-    public void editarReserva(Reserva reservaAntiga, LocalDateTime dataHorarioInicio, LocalDateTime dataHorarioFim) {
-        Reserva reservaNova = new Reserva(reservaAntiga.getSala(), dataHorarioInicio, dataHorarioFim);
-        List<Reserva> conflitos = buscarConflitos(reservaNova.getSala(), dataHorarioInicio, dataHorarioFim);
-        conflitos.remove(reservaAntiga);
-        if (!(conflitos.isEmpty())) {
-            throw new IllegalArgumentException(
-                    "\nData/Horário em conflito com a(s) seguinte(s) reserva(s):\n" + listarConflitos(conflitos));
-        }
+    public void editarReserva(Reserva reservaAntiga, LocalDate data, LocalTime horarioInicio, LocalTime horarioFim) {
+        Reserva reservaNova = new Reserva(reservaAntiga.getSala(), data, horarioInicio, horarioFim);
+        verificarConflitos(reservaNova, reservaAntiga);
         int posicao = reservas.indexOf(reservaAntiga);
         reservas.set(posicao, reservaNova);
     }
@@ -104,9 +108,9 @@ public class GerenciadorDeSalas {
     public String listarConflitos(List<Reserva> conflitos) {
 
         StringBuilder sb = new StringBuilder();
-        for (Reserva sala : conflitos) {
+        for (Reserva reserva : conflitos) {
 
-            sb.append("\n" + sala);
+            sb.append("\n" + reserva);
 
         }
 
