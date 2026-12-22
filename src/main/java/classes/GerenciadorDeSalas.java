@@ -42,13 +42,12 @@ public class GerenciadorDeSalas {
     private void verificarConflitos(Sala sala, LocalDate data, LocalTime horarioInicio, LocalTime horarioFim) {
         List<Reserva> conflitos = buscarConflitos(sala, data, horarioInicio,
                 horarioFim);
-        
+
         if (!(conflitos.isEmpty())) {
             throw new IllegalArgumentException(
                     "\nHorário em conflito com a(s) seguinte(s) reserva(s):\n" + listarConflitos(conflitos));
         }
     }
-    
 
     public void registrarSala(Sala sala) {
         salas.add(sala);
@@ -58,7 +57,9 @@ public class GerenciadorDeSalas {
     public void removerSala(Sala sala) {
         if (!temReserva(sala)) {
 
-            removerSala(sala);
+            salas.remove(sala);
+        }else{
+            throw new IllegalArgumentException ("\nSala contém reservas. Remova todas as reservas para excluir a sala.");
         }
 
     }
@@ -71,9 +72,10 @@ public class GerenciadorDeSalas {
         sala.setProjetor(temProjetorNovo);
     }
 
-    public void reservar(Reserva reserva) {
-        
-verificarConflitos(reserva, null);
+    public void reservar(Sala sala, LocalDate data, LocalTime horarioInicio, LocalTime horarioFim) {
+
+        verificarConflitos(sala, data, horarioInicio, horarioFim);
+        Reserva reserva = new Reserva(sala, data, horarioInicio, horarioFim);
         reservas.add(reserva);
 
     }

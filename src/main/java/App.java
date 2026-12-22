@@ -1,6 +1,8 @@
 
-import java.time.LocalDateTime;
-import java.util.List;
+import java.time.LocalDate;
+
+import java.time.LocalTime;
+
 
 import classes.GerenciadorDeSalas;
 import classes.Reserva;
@@ -57,7 +59,7 @@ public class App {
                 System.out.println("Opção Inválida.");
             } else {
 
-                Sala sala = gerenciador.getAtributosDaSala(userInput-1);
+                Sala sala = gerenciador.getAtributosDaSala(userInput - 1);
                 try {
 
                     String nome = Input.st("\n\nNome da Sala: ");
@@ -65,8 +67,6 @@ public class App {
                     int capacidade = Input.in("\n\nCapacidade da Sala (Pessoas): ");
 
                     boolean projetor = Input.yn("\n\nTem projetor (Y/N)\nY = Sim\t\tN = Não");
-
-                    
 
                     gerenciador.editarSala(sala, nome, capacidade, projetor);
                     System.out.println("\nSala Editada.");
@@ -101,13 +101,7 @@ public class App {
 
                 Sala sala = gerenciador.getAtributosDaSala(userInput - 1);
 
-                if (gerenciador.temReserva(sala)) {
-                    System.out.println("\nSala contém reservas. Cancele todas para remover.");
-
-                } else {
-                    gerenciador.removerSala(sala);
-                    System.out.println("\nSala Removida.");
-                }
+                gerenciador.removerSala(sala);
 
             }
 
@@ -147,21 +141,17 @@ public class App {
 
                     Sala sala = gerenciador.getAtributosDaSala(userInput - 1);
 
-                    LocalDateTime dataHorarioInicio = Input
-                            .ldt("\nHorário de Início no formato 24h (dd/MM/yyyy HH:mm):\n\n");
+                    LocalDate data = Input.ld("Insira a data da reserva (Ex.: 30-12-2026):\n\n");
 
-                    LocalDateTime dataHorarioFim = Input.ldt("\nHorário de Fim no formato 24h (dd/MM/yyyy HH:mm):\n\n");
+                    LocalTime horarioInicio = Input
+                            .lt("\nHorário de início no formato 24h (Ex.: 08:30 ou 8h30):\n\n");
 
-                    List<Reserva> conflitos = gerenciador.buscarConflitos(sala, dataHorarioInicio, dataHorarioFim);
+                    LocalTime horarioFim = Input.lt("\nHorário de fim no formato 24h (Ex.: 08:30 ou 8h30):\n\n");
 
-                    if (conflitos.isEmpty()) {
-                        Reserva reserva = new Reserva(sala, dataHorarioInicio, dataHorarioFim);
-                        gerenciador.reservar(reserva);
-                        System.out.println("\nReserva Efetuada.");
-                    } else {
-                        System.out.println("\nHorário em conflito com a(s) seguinte(s) reserva(s):");
-                        System.out.println(gerenciador.listarConflitos(conflitos));
-                    }
+                    
+
+                    gerenciador.reservar(sala, data, horarioInicio, horarioFim);
+                    System.out.println("\nReserva Efetuada.");
 
                 }
 
@@ -173,7 +163,7 @@ public class App {
 
     }
 
-    private void executarEditarReserva(){
+    private void executarEditarReserva() {
         int userInput;
         try {
             if (gerenciador.nenhumaReserva()) {
@@ -192,13 +182,15 @@ public class App {
 
                     Reserva reservaAntiga = gerenciador.getAtributosDaReserva(userInput - 1);
 
-                    LocalDateTime dataHorarioInicio = Input
-                            .ldt("\nHorário de Início no formato 24h (dd/MM/yyyy HH:mm):\n\n");
+                    LocalDate data = Input.ld("Insira a nova data da reserva (Ex.: 31-12-2026):\n\n");
 
-                    LocalDateTime dataHorarioFim = Input.ldt("\nHorário de Fim no formato 24h (dd/MM/yyyy HH:mm):\n\n");
+                    LocalTime horarioInicio = Input
+                            .lt("\nNovo horário de início no formato 24h (Ex.: 09:30 ou 9h30):\n\n");
 
-                    gerenciador.editarReserva(reservaAntiga, dataHorarioInicio, dataHorarioFim);
-                    
+                    LocalTime horarioFim = Input.lt("\nNovo horário de fim no formato 24h (Ex.: 09:30 ou 9h30):\n\n");
+
+                    gerenciador.editarReserva(reservaAntiga, data, horarioInicio, horarioFim);
+
                 }
 
             }
