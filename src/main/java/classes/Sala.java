@@ -81,7 +81,5 @@ public class Sala {
 
     }
 
-    public boolean isTemProjetor() {
-        return temProjetor;
-    }
+    
 }
