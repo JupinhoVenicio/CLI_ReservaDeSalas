@@ -40,13 +40,7 @@ public class GerenciadorDeSalas {
     }
 
     private void verificarConflitos(Sala sala, LocalDate data, LocalTime horarioInicio, LocalTime horarioFim) {
-        List<Reserva> conflitos = buscarConflitos(sala, data, horarioInicio,
-                horarioFim);
-
-        if (!(conflitos.isEmpty())) {
-            throw new IllegalArgumentException(
-                    "\nHorário em conflito com a(s) seguinte(s) reserva(s):\n" + listarConflitos(conflitos));
-        }
+        verificarConflitos(new Reserva(sala, data, horarioInicio, horarioFim),null);
     }
 
     public void registrarSala(Sala sala) {
@@ -145,6 +139,13 @@ public class GerenciadorDeSalas {
 
     public Reserva getAtributosDaReserva(int index) {
         return reservas.get(index);
+    }
+
+    public List<Sala> getSalaList(){
+        return salas;
+    }
+    public List<Reserva> getReservaList(){
+        return reservas;
     }
 
     public boolean nenhumaSala() {
