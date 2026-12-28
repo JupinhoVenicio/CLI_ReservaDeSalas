@@ -2,6 +2,8 @@ package classes;
 
 public class Sala {
 
+    private final Integer id;
+
     private String nome;
     private int capacidade;
     private boolean temProjetor;
@@ -14,45 +16,46 @@ public class Sala {
                 getProjetor());
     }
 
-    public Sala(String nome, int capacidade, boolean temProjetor) {
+    public Sala(Integer id, String nome, int capacidade, boolean temProjetor) {
 
-        if (nome == null || nome.isBlank()) {
-            throw new IllegalArgumentException("\nEntrada Inválida: Campo de nome vazio.");
-        }
+        validarNome(nome);
+        validarCapacidade(capacidade);
         this.nome = nome;
-        if (capacidade <= 0) {
-            throw new IllegalArgumentException("\nEntrada Inválida: Salá não pode abrigar menos de 1 pessoa.");
-        }
+        this.id = id;
         this.capacidade = capacidade;
         this.temProjetor = temProjetor;
     }
 
-    public void validarNome(String nome){
+    public Sala(String nome, int capacidade, boolean temProjetor) {
+
+        this(null, nome, capacidade, temProjetor);
+    }
+
+    public void validarNome(String nome) {
         if (nome == null || nome.isBlank()) {
             throw new IllegalArgumentException("\nEntrada Inválida: Campo de nome vazio.");
         }
     }
 
-    public void setNome(String nome){
+    public void setNome(String nome) {
         validarNome(nome);
         this.nome = nome;
     }
 
-    public void validarCapacidade(int capacidade){
+    public void validarCapacidade(int capacidade) {
         if (capacidade <= 0) {
             throw new IllegalArgumentException("\nEntrada Inválida: Salá não pode abrigar menos de 1 pessoa.");
         }
     }
 
-    public void setCapacidade(int capacidade){
+    public void setCapacidade(int capacidade) {
         validarCapacidade(capacidade);
         this.capacidade = capacidade;
     }
 
-    public void setProjetor(boolean temProjetor){
+    public void setProjetor(boolean temProjetor) {
         this.temProjetor = temProjetor;
     }
-
 
     public String getNome() {
         return nome;
@@ -81,5 +84,4 @@ public class Sala {
 
     }
 
-    
 }

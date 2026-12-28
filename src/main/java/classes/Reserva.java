@@ -7,6 +7,7 @@ import java.time.LocalTime;
 
 public class Reserva {
 
+    private final Integer id;
     private final Sala sala;
     private final LocalDate data;
     private final LocalTime horarioInicio;
@@ -23,20 +24,37 @@ public class Reserva {
                 horarioFim.format(horarioFormatter));
     }
 
+    public Reserva(Integer id, Sala sala, LocalDate data, LocalTime horarioInicio, LocalTime horarioFim) {
+        validarSala(sala);
+        validarData(data);
+        validarHorarios(horarioInicio, horarioFim);
+        this.id = id;
+        this.sala = sala;
+        this.data = data;
+        this.horarioInicio = horarioInicio;
+        this.horarioFim = horarioFim;
+    }
+
     public Reserva(Sala sala, LocalDate data, LocalTime horarioInicio, LocalTime horarioFim) {
+        this(null, sala, data, horarioInicio, horarioFim);
+    }
+
+    public void validarSala(Sala sala) {
         if (sala == null) {
             throw new IllegalArgumentException("\nErro: Reserva precisa ser vinculada a uma sala.");
         }
-        this.sala = sala;
+    }
 
+    public void validarData(LocalDate data) {
         if (data == null) {
             throw new IllegalArgumentException("\nErro: Data não encontrada. Verifique a data.");
         }
         if (data.isBefore(LocalDate.now())) {
             throw new IllegalArgumentException("\nEntrada Inválida: Data não pode ser no passado.");
         }
-        this.data = data;
+    }
 
+    public void validarHorarios(LocalTime horarioInicio, LocalTime horarioFim) {
         if (horarioInicio == null || horarioFim == null) {
             throw new IllegalArgumentException("\nErro: Horário não encontrado. Verifique o H de inicio e fim.");
         }
@@ -49,8 +67,6 @@ public class Reserva {
         } else if (data.isEqual(LocalDate.now()) && horarioInicio.isBefore(LocalTime.now())) {
             throw new IllegalArgumentException("\nEntrada Inválida: Horário de início não pode ser no passado.");
         }
-        this.horarioInicio = horarioInicio;
-        this.horarioFim = horarioFim;
     }
 
     public LocalDate getData() {
