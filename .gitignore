@@ -6,5 +6,6 @@ bin/
 *.class
 # Ignore Maven target folder
 target/
-#postgres password
+#postgres password and properties
 postgresSuperuserSenha.txt
+src/main/resources/db.properties
