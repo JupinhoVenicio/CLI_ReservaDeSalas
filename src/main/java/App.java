@@ -30,9 +30,9 @@ public class App {
 
             boolean projetor = Input.yn("\n\nTem projetor (Y/N)\nY = Sim\t\tN = Não");
 
-            Sala salaNova = new Sala(nome, capacidade, projetor);
+            
 
-            gerenciador.registrarSala(salaNova);
+            gerenciador.registrarSala(nome, capacidade, projetor);
             System.out.println("\nSala Cadastrada.");
 
         } catch (IllegalArgumentException e) {

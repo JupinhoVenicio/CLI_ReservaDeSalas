@@ -40,20 +40,44 @@ public class GerenciadorDeSalas {
     }
 
     private void verificarConflitos(Sala sala, LocalDate data, LocalTime horarioInicio, LocalTime horarioFim) {
-        verificarConflitos(new Reserva(sala, data, horarioInicio, horarioFim),null);
+        verificarConflitos(new Reserva(sala, data, horarioInicio, horarioFim), null);
+    }
+
+    private boolean existeSalaComNome(String nome) {
+        String nomeNormalizado = nome.trim();
+        for (Sala s : salas) {
+            if (nomeNormalizado.equalsIgnoreCase(s.getNome().trim())) {
+                return true;
+            }
+
+        }
+        return false;
+    }
+
+    public void registrarSala(String nome, int capacidade, boolean temProjetor) {
+        if (existeSalaComNome(nome)) {
+            throw new IllegalArgumentException(
+                    "\nNome de sala já está em uso.");
+        }
+        Sala sala = new Sala(nome, capacidade, temProjetor);
+        salas.add(sala);
     }
 
     public void registrarSala(Sala sala) {
+        if (existeSalaComNome(sala.getNome())) {
+            throw new IllegalArgumentException(
+                    "\nNome de sala já está em uso.");
+        }
+        
         salas.add(sala);
-
     }
 
     public void removerSala(Sala sala) {
         if (!temReserva(sala)) {
 
             salas.remove(sala);
-        }else{
-            throw new IllegalArgumentException ("\nSala contém reservas. Remova todas as reservas para excluir a sala.");
+        } else {
+            throw new IllegalArgumentException("\nSala contém reservas. Remova todas as reservas para excluir a sala.");
         }
 
     }
@@ -61,6 +85,10 @@ public class GerenciadorDeSalas {
     public void editarSala(Sala sala, String nomeNovo, int capacidadeNova, boolean temProjetorNovo) {
         sala.validarNome(nomeNovo);
         sala.validarCapacidade(capacidadeNova);
+        if (existeSalaComNome(sala.getNome())) {
+            throw new IllegalArgumentException(
+                    "\nNome de sala já está em uso.");
+        }
         sala.setNome(nomeNovo);
         sala.setCapacidade(capacidadeNova);
         sala.setProjetor(temProjetorNovo);
@@ -141,10 +169,11 @@ public class GerenciadorDeSalas {
         return reservas.get(index);
     }
 
-    public List<Sala> getSalaList(){
+    public List<Sala> getSalaList() {
         return salas;
     }
-    public List<Reserva> getReservaList(){
+
+    public List<Reserva> getReservaList() {
         return reservas;
     }
 

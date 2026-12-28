@@ -62,6 +62,12 @@ public class GerenciadorDeSalasTest {
         });
     }
 
+    @Test void naoDeveTerSalaComMesmoNome(){
+        Sala sala = new Sala("B5", 5, false);
+        gerenciador.registrarSala(sala);
+        assertThrows(IllegalArgumentException.class,()-> {gerenciador.registrarSala("B5", 10, true);});
+    }
+
     @Test
 
     void horarioEncostadoEmOutraReserva() {
