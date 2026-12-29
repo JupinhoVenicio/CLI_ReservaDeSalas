@@ -6,16 +6,27 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
+import repository.ReservaRepository;
+import repository.SalaRepository;
+
 public class GerenciadorDeSalas {
-    private final List<Sala> salas = new ArrayList<>();
-    private final List<Reserva> reservas = new ArrayList<>();
+
+    private final ReservaRepository reservaRepository;
+    private final SalaRepository salaRepository;
+
+    public GerenciadorDeSalas(ReservaRepository reservas, SalaRepository salas) {
+
+        this.salaRepository = salas;
+
+        this.reservaRepository = reservas;
+    }
 
     public List<Reserva> buscarConflitos(Sala sala, LocalDate data, LocalTime horarioInicio, LocalTime horarioFim) {
         List<Reserva> conflitos = new ArrayList<>();
 
-        for (Reserva index : reservas) {
+        for (Reserva index : reservaRepository.buscarPorSalaEData(sala, data)) {
 
-            if (sala.equals(index.getSala()) && index.getData().isEqual(data)) {
+            
 
                 boolean fimNovoAntesDoInicioIndex = !horarioFim.isAfter(index.getHorarioInicio());
                 boolean inicioNovoDepoisDofimIndex = !horarioInicio.isBefore(index.getHorarioFim());
@@ -24,7 +35,7 @@ public class GerenciadorDeSalas {
                     conflitos.add(index);
                 }
 
-            }
+            
         }
         return conflitos;
     }
@@ -32,7 +43,11 @@ public class GerenciadorDeSalas {
     private void verificarConflitos(Reserva nova, Reserva ignorada) {
         List<Reserva> conflitos = buscarConflitos(nova.getSala(), nova.getData(), nova.getHorarioInicio(),
                 nova.getHorarioFim());
-        conflitos.remove(ignorada);
+        for (Reserva r : conflitos) {
+            if (r.getId().equals(ignorada.getId()))
+                conflitos.remove(ignorada);
+        }
+
         if (!(conflitos.isEmpty())) {
             throw new IllegalArgumentException(
                     "\nHorário em conflito com a(s) seguinte(s) reserva(s):\n" + listarConflitos(conflitos));
@@ -44,14 +59,7 @@ public class GerenciadorDeSalas {
     }
 
     private boolean existeSalaComNome(String nome) {
-        String nomeNormalizado = nome.trim();
-        for (Sala s : salas) {
-            if (nomeNormalizado.equalsIgnoreCase(s.getNome().trim())) {
-                return true;
-            }
-
-        }
-        return false;
+        return salaRepository.existePorNome(nome);
     }
 
     public void registrarSala(String nome, int capacidade, boolean temProjetor) {
@@ -60,7 +68,8 @@ public class GerenciadorDeSalas {
                     "\nNome de sala já está em uso.");
         }
         Sala sala = new Sala(nome, capacidade, temProjetor);
-        salas.add(sala);
+
+        salaRepository.salvar(sala);
     }
 
     public void registrarSala(Sala sala) {
@@ -68,14 +77,14 @@ public class GerenciadorDeSalas {
             throw new IllegalArgumentException(
                     "\nNome de sala já está em uso.");
         }
-        
-        salas.add(sala);
+
+        salaRepository.salvar(sala);
     }
 
     public void removerSala(Sala sala) {
-        if (!temReserva(sala)) {
+        if (!reservaRepository.existePorSalaID(sala.getId())) {
 
-            salas.remove(sala);
+            salaRepository.remover(sala.getId());
         } else {
             throw new IllegalArgumentException("\nSala contém reservas. Remova todas as reservas para excluir a sala.");
         }
@@ -85,41 +94,44 @@ public class GerenciadorDeSalas {
     public void editarSala(Sala sala, String nomeNovo, int capacidadeNova, boolean temProjetorNovo) {
         sala.validarNome(nomeNovo);
         sala.validarCapacidade(capacidadeNova);
-        if (existeSalaComNome(sala.getNome())) {
+        if (!sala.getNome().trim().equalsIgnoreCase(nomeNovo.trim()) && salaRepository.existePorNome(nomeNovo)) {
             throw new IllegalArgumentException(
                     "\nNome de sala já está em uso.");
         }
         sala.setNome(nomeNovo);
         sala.setCapacidade(capacidadeNova);
         sala.setProjetor(temProjetorNovo);
+        salaRepository.atualizar(sala);
     }
 
     public void reservar(Sala sala, LocalDate data, LocalTime horarioInicio, LocalTime horarioFim) {
 
         verificarConflitos(sala, data, horarioInicio, horarioFim);
         Reserva reserva = new Reserva(sala, data, horarioInicio, horarioFim);
-        reservas.add(reserva);
+
+        reservaRepository.salvar(reserva);
 
     }
 
     public void desreservar(Reserva reserva) {
 
-        reservas.remove(reserva);
+        reservaRepository.remover(reserva.getId());
 
     }
 
     public void editarReserva(Reserva reservaAntiga, LocalDate data, LocalTime horarioInicio, LocalTime horarioFim) {
-        Reserva reservaNova = new Reserva(reservaAntiga.getSala(), data, horarioInicio, horarioFim);
+        Reserva reservaNova = new Reserva(reservaAntiga.getId(), reservaAntiga.getSala(), data, horarioInicio,
+                horarioFim);
         verificarConflitos(reservaNova, reservaAntiga);
-        int posicao = reservas.indexOf(reservaAntiga);
-        reservas.set(posicao, reservaNova);
+
+        reservaRepository.atualizar(reservaNova);
     }
 
     public String listarSalas() {
 
         int i = 1;
         StringBuilder sb = new StringBuilder();
-        for (Sala sala : salas) {
+        for (Sala sala : salaRepository.listarTodas()) {
 
             sb.append("\n" + (i) + " - " + sala);
             i = i + 1;
@@ -131,7 +143,7 @@ public class GerenciadorDeSalas {
 
         int i = 1;
         StringBuilder sb = new StringBuilder();
-        for (Reserva reserva : reservas) {
+        for (Reserva reserva : reservaRepository.listarTodas()) {
 
             sb.append("\n" + (i) + " - " + reserva);
             i = i + 1;
@@ -154,49 +166,40 @@ public class GerenciadorDeSalas {
     }
 
     public int getSalasTotaisSize() {
-        return salas.size();
+        return salaRepository.listarTodas().size();
     }
 
     public int getSalasReservadasSize() {
-        return reservas.size();
+        return reservaRepository.listarTodas().size();
     }
 
     public Sala getAtributosDaSala(int index) {
-        return salas.get(index);
+        return salaRepository.listarTodas().get(index);
     }
 
     public Reserva getAtributosDaReserva(int index) {
-        return reservas.get(index);
+        return reservaRepository.listarTodas().get(index);
     }
 
     public List<Sala> getSalaList() {
-        return salas;
+        return salaRepository.listarTodas();
     }
 
     public List<Reserva> getReservaList() {
-        return reservas;
+        return reservaRepository.listarTodas();
     }
 
     public boolean nenhumaSala() {
-        return salas.isEmpty();
+        return salaRepository.listarTodas().isEmpty();
     }
 
     public boolean nenhumaReserva() {
-        return reservas.isEmpty();
+        return reservaRepository.listarTodas().isEmpty();
     }
 
     public boolean temReserva(Sala sala) {
 
-        for (Reserva reserva : reservas) {
-
-            if (reserva.getSala() == sala) {
-
-                return true;
-
-            }
-
-        }
-        return false;
+        return reservaRepository.existePorSalaID(sala.getId());
 
     }
 }
