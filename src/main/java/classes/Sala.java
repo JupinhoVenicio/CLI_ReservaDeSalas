@@ -57,6 +57,9 @@ public class Sala {
         this.temProjetor = temProjetor;
     }
 
+    public Integer getId(){
+        return id;
+    }
     public String getNome() {
         return nome;
     }

@@ -10,7 +10,7 @@ public class ConnectionFactory {
     public static Connection getConnection() {
         try (InputStream arquivo = ConnectionFactory.class.getClassLoader().getResourceAsStream("db.properties")) {
             Properties props = new Properties();
-            props.load(arquivo); // carrega as 3 linhas do arquivo
+            props.load(arquivo);
 
             return DriverManager.getConnection(
                 props.getProperty("db.url"),

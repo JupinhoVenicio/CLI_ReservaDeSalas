@@ -39,6 +39,10 @@ public class Reserva {
         this(null, sala, data, horarioInicio, horarioFim);
     }
 
+    public Integer getId (){
+        return id;
+    }
+
     public void validarSala(Sala sala) {
         if (sala == null) {
             throw new IllegalArgumentException("\nErro: Reserva precisa ser vinculada a uma sala.");
