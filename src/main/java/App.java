@@ -11,6 +11,8 @@ import console.Input;
 import menuopcoes.MainMenu;
 import menuopcoes.ReservaMenu;
 import menuopcoes.SalaMenu;
+import repository.PostgreReservaRepository;
+import repository.PostgreSalaRepository;
 
 public class App {
 
@@ -246,7 +248,9 @@ public class App {
     }
 
     public static void main(String[] args) throws Exception {
-        new App(new GerenciadorDeSalas()).run();
+        PostgreReservaRepository postgreReservaRepository = new PostgreReservaRepository();
+        PostgreSalaRepository postgreSalaRepository = new PostgreSalaRepository();
+        new App(new GerenciadorDeSalas(postgreReservaRepository, postgreSalaRepository)).run();
     }
 
     private void run() {

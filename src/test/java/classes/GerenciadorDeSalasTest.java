@@ -8,21 +8,36 @@ import java.time.LocalTime;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import repository.InMemoryReservaRepository;
+import repository.InMemorySalaRepository;
+
+
+
 public class GerenciadorDeSalasTest {
     private GerenciadorDeSalas gerenciador;
+    
 
     @BeforeEach
 
     void setup() {
-        gerenciador = new GerenciadorDeSalas();
+
+        InMemoryReservaRepository inMemoryReservaRepository = new InMemoryReservaRepository();
+        InMemorySalaRepository inMemorySalaRepository = new InMemorySalaRepository();
+
+        gerenciador = new GerenciadorDeSalas(inMemoryReservaRepository, inMemorySalaRepository);
+
+        
+       
 
     }
 
     @Test
 
     void adicionarSalaEmGerenciadorVazioIgual1() {
-        Sala sala = new Sala("B5", 5, false);
-        gerenciador.registrarSala(sala);
+        
+        
+        gerenciador.registrarSala("B5", 5, false);
+        
 
         assertEquals(1, gerenciador.getSalasTotaisSize());
     }
@@ -30,8 +45,9 @@ public class GerenciadorDeSalasTest {
     @Test
 
     void removerSalaEmGerenciadorCom1Igual0() {
-        Sala sala = new Sala("B5", 5, false);
-        gerenciador.registrarSala(sala);
+        
+        gerenciador.registrarSala("B5", 5, false);
+        Sala sala = gerenciador.getSalaList().get(0);
         gerenciador.removerSala(sala);
 
         assertTrue(gerenciador.nenhumaSala());
@@ -40,8 +56,8 @@ public class GerenciadorDeSalasTest {
     @Test
 
     void removerSalaComReservaException() {
-        Sala sala = new Sala("B5", 5, false);
-        gerenciador.registrarSala(sala);
+        gerenciador.registrarSala("B5", 5, false);
+        Sala sala = gerenciador.getSalaList().get(0);
         gerenciador.reservar(sala, LocalDate.now().plusDays(1), LocalTime.of(16, 30), LocalTime.of(18, 30));
 
         assertThrows(IllegalArgumentException.class, () -> {
@@ -52,8 +68,8 @@ public class GerenciadorDeSalasTest {
     @Test
 
     void deveRemoverSalaAposRemoverReserva() {
-        Sala sala = new Sala("B5", 5, false);
-        gerenciador.registrarSala(sala);
+        gerenciador.registrarSala("B5", 5, false);
+        Sala sala = gerenciador.getSalaList().get(0);
         gerenciador.reservar(sala, LocalDate.now().plusDays(1), LocalTime.of(16, 30), LocalTime.of(18, 30));
         gerenciador.desreservar(gerenciador.getAtributosDaReserva(0));
 
@@ -62,17 +78,20 @@ public class GerenciadorDeSalasTest {
         });
     }
 
-    @Test void naoDeveTerSalaComMesmoNome(){
-        Sala sala = new Sala("B5", 5, false);
-        gerenciador.registrarSala(sala);
-        assertThrows(IllegalArgumentException.class,()-> {gerenciador.registrarSala("B5", 10, true);});
+    @Test
+    void naoDeveTerSalaComMesmoNome() {
+        gerenciador.registrarSala("B5", 5, false);
+        
+        assertThrows(IllegalArgumentException.class, () -> {
+            gerenciador.registrarSala("B5", 10, true);
+        });
     }
 
     @Test
 
     void horarioEncostadoEmOutraReserva() {
-        Sala sala = new Sala("B5", 5, false);
-        gerenciador.registrarSala(sala);
+        gerenciador.registrarSala("B5", 5, false);
+        Sala sala = gerenciador.getSalaList().get(0);
         gerenciador.reservar(sala, LocalDate.now().plusDays(1), LocalTime.of(16, 30), LocalTime.of(18, 30));
 
         assertDoesNotThrow(() -> {
@@ -89,8 +108,8 @@ public class GerenciadorDeSalasTest {
     @Test
 
     void horarioConflitanteDeReservasNoMeio() {
-        Sala sala = new Sala("B5", 5, false);
-        gerenciador.registrarSala(sala);
+        gerenciador.registrarSala("B5", 5, false);
+        Sala sala = gerenciador.getSalaList().get(0);
         gerenciador.reservar(sala, LocalDate.now().plusDays(1), LocalTime.of(16, 30), LocalTime.of(18, 30));
 
         assertThrows(IllegalArgumentException.class, () -> {
@@ -107,10 +126,12 @@ public class GerenciadorDeSalasTest {
     @Test
 
     void devePermitirReservasEmMesmoHorarioMasSalasOuHorariosDiferentes() {
-        Sala sala1 = new Sala("B5", 5, false);
-        Sala sala2 = new Sala("B6", 10, true);
-        gerenciador.registrarSala(sala1);
-        gerenciador.registrarSala(sala2);
+        
+        
+        gerenciador.registrarSala("B5", 5, false);
+        Sala sala1 = gerenciador.getSalaList().get(0);
+        gerenciador.registrarSala("B6", 10, true);
+        Sala sala2 = gerenciador.getSalaList().get(1);
         gerenciador.reservar(sala1, LocalDate.now().plusDays(1), LocalTime.of(16, 30), LocalTime.of(18, 30));
 
         assertDoesNotThrow(() -> {
@@ -127,12 +148,14 @@ public class GerenciadorDeSalasTest {
     @Test
 
     void editarReservaNaoConflitaComReservaAntiga() {
-        Sala sala = new Sala("B5", 5, false);
-        gerenciador.registrarSala(sala);
+        gerenciador.registrarSala("B5", 5, false);
+        Sala sala = gerenciador.getSalaList().get(0);
         gerenciador.reservar(sala, LocalDate.now().plusDays(1), LocalTime.of(16, 0), LocalTime.of(18, 0));
 
-        assertDoesNotThrow( () -> {
-            gerenciador.editarReserva(gerenciador.getAtributosDaReserva(0), gerenciador.getAtributosDaReserva(0).getData(), LocalTime.of(16,30), LocalTime.of(18,30));;
+        assertDoesNotThrow(() -> {
+            gerenciador.editarReserva(gerenciador.getAtributosDaReserva(0),
+                    gerenciador.getAtributosDaReserva(0).getData(), LocalTime.of(16, 30), LocalTime.of(18, 30));
+            ;
         });
         assertEquals(LocalTime.of(16, 30), gerenciador.getAtributosDaReserva(0).getHorarioInicio());
     }

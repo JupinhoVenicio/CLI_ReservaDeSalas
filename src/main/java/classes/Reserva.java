@@ -25,12 +25,13 @@ public class Reserva {
     }
 
     public Reserva(Integer id, Sala sala, LocalDate data, LocalTime horarioInicio, LocalTime horarioFim) {
-        validarSala(sala);
-        validarData(data);
-        validarHorarios(horarioInicio, horarioFim);
         this.id = id;
+        validarSala(sala);
         this.sala = sala;
+        validarData(data);
         this.data = data;
+        validarHorarios(horarioInicio, horarioFim);
+
         this.horarioInicio = horarioInicio;
         this.horarioFim = horarioFim;
     }

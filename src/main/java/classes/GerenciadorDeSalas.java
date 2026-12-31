@@ -26,16 +26,13 @@ public class GerenciadorDeSalas {
 
         for (Reserva index : reservaRepository.buscarPorSalaEData(sala, data)) {
 
-            
+            boolean fimNovoAntesDoInicioIndex = !horarioFim.isAfter(index.getHorarioInicio());
+            boolean inicioNovoDepoisDofimIndex = !horarioInicio.isBefore(index.getHorarioFim());
 
-                boolean fimNovoAntesDoInicioIndex = !horarioFim.isAfter(index.getHorarioInicio());
-                boolean inicioNovoDepoisDofimIndex = !horarioInicio.isBefore(index.getHorarioFim());
+            if (!(fimNovoAntesDoInicioIndex || inicioNovoDepoisDofimIndex)) {
+                conflitos.add(index);
+            }
 
-                if (!(fimNovoAntesDoInicioIndex || inicioNovoDepoisDofimIndex)) {
-                    conflitos.add(index);
-                }
-
-            
         }
         return conflitos;
     }
@@ -43,9 +40,10 @@ public class GerenciadorDeSalas {
     private void verificarConflitos(Reserva nova, Reserva ignorada) {
         List<Reserva> conflitos = buscarConflitos(nova.getSala(), nova.getData(), nova.getHorarioInicio(),
                 nova.getHorarioFim());
-        for (Reserva r : conflitos) {
-            if (r.getId().equals(ignorada.getId()))
-                conflitos.remove(ignorada);
+        if (ignorada != null && ignorada.getId() != null) {
+
+            conflitos.removeIf(r -> r.getId().equals(ignorada.getId()));
+
         }
 
         if (!(conflitos.isEmpty())) {
@@ -82,7 +80,7 @@ public class GerenciadorDeSalas {
     }
 
     public void removerSala(Sala sala) {
-        if (!reservaRepository.existePorSalaID(sala.getId())) {
+        if (!temReserva(sala)) {
 
             salaRepository.remover(sala.getId());
         } else {
